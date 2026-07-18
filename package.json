@@ -1,0 +1,69 @@
+{
+  "name": "tokenlense",
+  "displayName": "TokenLense",
+  "description": "See the LLM tokens you wasted, not just the ones you used.",
+  "version": "0.1.0",
+  "publisher": "arnavsankhe",
+  "license": "MIT",
+  "private": true,
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "main": "./dist/extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "tokenlense.showToday",
+        "title": "TokenLense: Show Today's Worst Offenders"
+      }
+    ],
+    "configuration": {
+      "title": "TokenLense",
+      "properties": {
+        "tokenlense.proxy.port": {
+          "type": "number",
+          "default": 4141,
+          "description": "Port for the local capture proxy. Point tools at it, e.g. ANTHROPIC_BASE_URL=http://localhost:4141"
+        },
+        "tokenlense.proxy.defaultUpstream": {
+          "type": "string",
+          "default": "https://api.anthropic.com",
+          "description": "Upstream API origin used when a request carries no x-tokenlense-upstream header."
+        },
+        "tokenlense.detect.duplicateWindowMs": {
+          "type": "number",
+          "default": 300000,
+          "description": "Window (ms) in which an identical request body after a success counts as a wasted duplicate."
+        },
+        "tokenlense.statusBar.warnThreshold": {
+          "type": "number",
+          "default": 5000,
+          "description": "Wasted tokens per day at which the status bar turns to the warning background."
+        },
+        "tokenlense.statusBar.errorThreshold": {
+          "type": "number",
+          "default": 20000,
+          "description": "Wasted tokens per day at which the status bar turns to the error background."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "build": "node esbuild.js",
+    "watch": "node esbuild.js --watch",
+    "typecheck": "tsc --noEmit",
+    "vscode:prepublish": "node esbuild.js --production"
+  },
+  "devDependencies": {
+    "@types/node": "^18.19.0",
+    "@types/vscode": "^1.85.0",
+    "esbuild": "^0.21.5",
+    "typescript": "^5.4.5"
+  }
+}
