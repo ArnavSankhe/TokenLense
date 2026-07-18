@@ -27,6 +27,11 @@ export interface SessionResult {
   event: RequestEvent;
   /** Raw error reason for hard-waste evidence, e.g. 'econnreset' */
   errorReason?: string;
+  /**
+   * Chain hash of this conversation extended by the assistant reply —
+   * what the next request's chain will contain if the reply survives.
+   */
+  acceptHash?: string;
 }
 
 export interface SessionOptions {
@@ -206,7 +211,11 @@ export class ProxySession {
       errorReason = 'aborted_pre_output';
     }
 
-    this.opts.onFinish({ event, errorReason });
+    const lastChainHash = event.chain?.[event.chain.length - 1];
+    const acceptHash =
+      lastChainHash && responseText ? sha256(lastChainHash + '|assistant|' + responseText) : undefined;
+
+    this.opts.onFinish({ event, errorReason, acceptHash });
   }
 
   /** chars/4 fallback when the provider reported no usage at all. */

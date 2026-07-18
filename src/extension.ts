@@ -2,22 +2,31 @@ import * as path from 'path';
 import * as vscode from 'vscode';
 import { readConfig } from './config';
 import { startProxy } from './proxy/server';
-import { EventLog } from './store/eventLog';
+import { EventLog, localDate } from './store/eventLog';
+import { Aggregates } from './store/aggregates';
+import { WasteClassifier } from './waste/classifier';
+import { Pipeline } from './pipeline';
 
 export const output = vscode.window.createOutputChannel('TokenLense');
 
 export async function activate(context: vscode.ExtensionContext): Promise<void> {
   const config = readConfig();
   const eventLog = new EventLog(path.join(context.globalStorageUri.fsPath, 'events'));
+  const aggregates = new Aggregates();
+  const classifier = new WasteClassifier(config.duplicateWindowMs);
+  const pipeline = new Pipeline(classifier, eventLog, aggregates);
+
+  const skipped = await eventLog.replay(localDate(), (e) => aggregates.apply(e));
+  if (skipped > 0) output.appendLine(`Replay: skipped ${skipped} malformed line(s)`);
+
+  armMidnightRollover(context, aggregates);
 
   try {
     const proxy = await startProxy({
       port: config.proxyPort,
       defaultUpstream: config.defaultUpstream,
       log: (line) => output.appendLine(line),
-      onFinish: (result) => {
-        eventLog.append(result.event);
-      },
+      onFinish: (result) => pipeline.handle(result),
     });
     context.subscriptions.push({ dispose: () => proxy.server.close() });
   } catch (err) {
@@ -25,6 +34,16 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
   }
 
   context.subscriptions.push(output);
+}
+
+function armMidnightRollover(context: vscode.ExtensionContext, aggregates: Aggregates): void {
+  const now = new Date();
+  const midnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+  const timer = setTimeout(() => {
+    aggregates.reset(localDate());
+    armMidnightRollover(context, aggregates);
+  }, midnight.getTime() - now.getTime());
+  context.subscriptions.push({ dispose: () => clearTimeout(timer) });
 }
 
 export function deactivate(): void {}
