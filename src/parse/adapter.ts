@@ -17,4 +17,6 @@ export interface UsageAdapter {
   finalize(): Usage | null;
   /** Assistant text seen so far — for regeneration hashing and output estimation. */
   responseText(): string;
+  /** Provider-assigned response id, when the format exposes one. */
+  providerMsgId(): string | undefined;
 }

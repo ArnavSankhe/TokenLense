@@ -21,6 +21,8 @@ const configValues = {
   'detect.duplicateWindowMs': 300000,
   'statusBar.warnThreshold': 100,
   'statusBar.errorThreshold': 100000,
+  // keep the test hermetic: never read the developer's real transcripts
+  'transcripts.enabled': false,
 };
 
 const vscodeStub = {

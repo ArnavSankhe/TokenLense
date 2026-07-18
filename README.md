@@ -6,15 +6,19 @@ Existing tools count usage. TokenLense runs a local capture proxy and surfaces s
 
 ## How it works
 
-1. TokenLense starts a localhost reverse proxy (default port **4141**) when VS Code opens.
-2. Point your LLM tools at it, e.g.:
+TokenLense has two capture paths; both record to a local daily JSONL log with exact provider-reported token usage.
+
+**1. Transcript watcher (zero config — on by default).** Claude Code already writes session transcripts to `~/.claude/projects/`; TokenLense tails the bytes appended to today's files every few seconds. This captures the Claude chat panel and terminal `claude` sessions automatically, as a pure observer: it never sits in the request path, never adds latency, and never touches your Claude configuration. Interrupted responses and edited/regenerated turns are detected from the transcript structure and counted as inferred waste. Everything is read and stored locally — nothing leaves your machine.
+
+**2. Capture proxy (opt-in power mode).** A localhost reverse proxy (default port **4141**) sees traffic on the wire — including failures, rate limits, duplicates, and cancelled streams that transcripts can't show. Point any tool at it yourself:
    ```sh
    ANTHROPIC_BASE_URL=http://localhost:4141 claude
    # or for OpenAI-compatible clients:
    OPENAI_BASE_URL=http://localhost:4141/v1
    ```
-   Requests pass through untouched (bytes are streamed, never buffered); a different upstream can be set per request with the `x-tokenlense-upstream` header or globally via settings.
-3. Every request is recorded to a local daily JSONL log with exact provider-reported token usage (Anthropic and OpenAI formats parsed natively; anything else best-effort, flagged as estimated).
+   Requests pass through untouched (bytes are streamed, never buffered); a different upstream can be set per request with the `x-tokenlense-upstream` header or globally via settings. TokenLense never sets these variables for you.
+
+Calls seen by both paths are counted once — events are deduplicated by the provider's response message id.
 
 ## What counts as waste
 
@@ -27,6 +31,8 @@ Waste is only claimed on provable events — every entry carries its evidence. U
 | Stream cancelled before any output | inferred | input |
 | Stream cancelled midway | inferred | output generated so far only |
 | Response regenerated or edited away | inferred | the discarded response's output |
+| Chat response interrupted (transcript) | inferred | that response's output |
+| Chat turn edited/retried (transcript branch) | inferred | the abandoned reply's output |
 
 The status bar shows proven + inferred combined; the tooltip shows the split, the waste rate, and top reasons. Click it for today's worst offenders. Rankings are cost-weighted per token type (cache reads are ~10% of fresh input cost), so a cheap cached retry never outranks an expensive fresh failure.
 
@@ -46,6 +52,9 @@ The status bar shows proven + inferred combined; the tooltip shows the split, th
 | `tokenlense.detect.duplicateWindowMs` | `300000` |
 | `tokenlense.statusBar.warnThreshold` | `5000` |
 | `tokenlense.statusBar.errorThreshold` | `20000` |
+| `tokenlense.transcripts.enabled` | `true` |
+| `tokenlense.transcripts.dir` | `~/.claude/projects` |
+| `tokenlense.transcripts.pollMs` | `5000` |
 
 ## Development
 

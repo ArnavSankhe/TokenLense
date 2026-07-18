@@ -19,6 +19,7 @@ export function matchesOpenAI(path: string): boolean {
 export class OpenAIAdapter implements UsageAdapter {
   private usage: OpenAIUsage | null = null;
   private text = '';
+  private msgId: string | undefined;
 
   readRequest(body: unknown): ParsedRequest {
     const b = body as { model?: unknown; messages?: unknown } | null;
@@ -34,21 +35,25 @@ export class OpenAIAdapter implements UsageAdapter {
 
   onStreamEvent(evt: unknown): void {
     const e = evt as {
+      id?: unknown;
       usage?: OpenAIUsage;
       choices?: Array<{ delta?: { content?: unknown }; message?: { content?: unknown } }>;
     } | null;
     if (!e || typeof e !== 'object') return;
     if (e.usage) this.usage = e.usage;
+    if (typeof e.id === 'string') this.msgId = e.id;
     const delta = e.choices?.[0]?.delta?.content;
     if (typeof delta === 'string') this.text += delta;
   }
 
   readResponse(body: unknown): void {
     const b = body as {
+      id?: unknown;
       usage?: OpenAIUsage;
       choices?: Array<{ message?: { content?: unknown } }>;
     } | null;
     if (b?.usage) this.usage = b.usage;
+    if (typeof b?.id === 'string') this.msgId = b.id;
     const content = b?.choices?.[0]?.message?.content;
     if (content !== undefined) this.text = contentText(content);
   }
@@ -67,5 +72,9 @@ export class OpenAIAdapter implements UsageAdapter {
 
   responseText(): string {
     return this.text;
+  }
+
+  providerMsgId(): string | undefined {
+    return this.msgId;
   }
 }

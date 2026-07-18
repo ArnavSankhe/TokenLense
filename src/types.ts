@@ -48,6 +48,10 @@ export interface RequestEvent {
   responseTextHash?: string;
   usage: Usage;
   waste: Waste;
+  /** Where this event was captured. Absent on pre-M4 events (proxy). */
+  source?: 'proxy' | 'transcript';
+  /** Provider-assigned response id (e.g. Anthropic msg_…) — cross-source dedup key. */
+  providerMsgId?: string;
 }
 
 export interface CorrectionEvent {

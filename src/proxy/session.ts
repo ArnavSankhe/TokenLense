@@ -204,6 +204,8 @@ export class ProxySession {
       responseTextHash: responseText ? sha256(responseText) : undefined,
       usage,
       waste: { ...NO_WASTE },
+      source: 'proxy',
+      providerMsgId: this.adapter.providerMsgId(),
     };
 
     if (status === 'client_aborted' && this.outputBytesSeen === 0) {

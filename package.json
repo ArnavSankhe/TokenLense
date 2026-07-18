@@ -50,6 +50,21 @@
           "type": "number",
           "default": 20000,
           "description": "Wasted tokens per day at which the status bar turns to the error background."
+        },
+        "tokenlense.transcripts.enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "Watch Claude Code session transcripts (~/.claude/projects) to count chat-panel and CLI usage. Read-only observer; never touches requests or config."
+        },
+        "tokenlense.transcripts.dir": {
+          "type": "string",
+          "default": "",
+          "description": "Transcripts directory. Empty = ~/.claude/projects."
+        },
+        "tokenlense.transcripts.pollMs": {
+          "type": "number",
+          "default": 5000,
+          "description": "How often (ms) to check transcripts for appended lines."
         }
       }
     }
@@ -58,7 +73,7 @@
     "build": "node esbuild.js",
     "watch": "node esbuild.js --watch",
     "typecheck": "tsc --noEmit",
-    "test": "node test/run-tests.js && node esbuild.js && node test/e2e-activation.js",
+    "test": "node test/run-tests.js && node test/watcher-tests.js && node esbuild.js && node test/e2e-activation.js",
     "vscode:prepublish": "node esbuild.js --production"
   },
   "devDependencies": {

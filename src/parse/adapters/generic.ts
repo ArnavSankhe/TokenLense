@@ -58,4 +58,8 @@ export class GenericAdapter implements UsageAdapter {
   responseText(): string {
     return this.text;
   }
+
+  providerMsgId(): string | undefined {
+    return undefined;
+  }
 }

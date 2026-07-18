@@ -21,6 +21,7 @@ export class AnthropicAdapter implements UsageAdapter {
   private usage: AnthropicUsage | null = null;
   private maxOut = 0;
   private text = '';
+  private msgId: string | undefined;
 
   readRequest(body: unknown): ParsedRequest {
     const b = body as { model?: unknown; system?: unknown; messages?: unknown } | null;
@@ -42,13 +43,14 @@ export class AnthropicAdapter implements UsageAdapter {
   onStreamEvent(evt: unknown): void {
     const e = evt as {
       type?: unknown;
-      message?: { usage?: AnthropicUsage };
+      message?: { usage?: AnthropicUsage; id?: unknown };
       usage?: AnthropicUsage;
       delta?: { text?: unknown };
     } | null;
     if (!e || typeof e !== 'object') return;
     if (e.type === 'message_start' && e.message?.usage) {
       this.usage = { ...this.usage, ...e.message.usage };
+      if (typeof e.message.id === 'string') this.msgId = e.message.id;
     } else if (e.type === 'message_delta' && e.usage) {
       // output_tokens in message_delta is cumulative — keep the max seen
       this.maxOut = Math.max(this.maxOut, num(e.usage.output_tokens));
@@ -59,9 +61,10 @@ export class AnthropicAdapter implements UsageAdapter {
   }
 
   readResponse(body: unknown): void {
-    const b = body as { usage?: AnthropicUsage; content?: unknown } | null;
+    const b = body as { usage?: AnthropicUsage; content?: unknown; id?: unknown } | null;
     if (b?.usage) this.usage = b.usage;
     if (b?.content !== undefined) this.text = contentText(b.content);
+    if (typeof b?.id === 'string') this.msgId = b.id;
   }
 
   finalize(): Usage | null {
@@ -77,5 +80,9 @@ export class AnthropicAdapter implements UsageAdapter {
 
   responseText(): string {
     return this.text;
+  }
+
+  providerMsgId(): string | undefined {
+    return this.msgId;
   }
 }

@@ -59,6 +59,14 @@ export class Aggregates {
     return this.wasted.proven + this.wasted.inferred;
   }
 
+  has(id: string): boolean {
+    return this.byId.has(id);
+  }
+
+  wasteOf(id: string): Waste | undefined {
+    return this.byId.get(id)?.waste;
+  }
+
   apply(event: LogEvent): void {
     if (event.type === 'request') {
       this.applyRequest(event);

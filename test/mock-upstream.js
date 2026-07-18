@@ -22,7 +22,7 @@ function createMockUpstream() {
           res.writeHead(200, { 'content-type': 'application/json' });
           res.end(
             JSON.stringify({
-              id: 'msg_mock',
+              id: 'msg_mock_' + Math.random().toString(36).slice(2),
               type: 'message',
               role: 'assistant',
               model: 'claude-mock',
@@ -42,7 +42,10 @@ function createMockUpstream() {
           res.write(
             sseLine({
               type: 'message_start',
-              message: { usage: { input_tokens: 200, cache_read_input_tokens: 40, cache_creation_input_tokens: 0 } },
+              message: {
+                id: 'msg_mock_' + Math.random().toString(36).slice(2),
+                usage: { input_tokens: 200, cache_read_input_tokens: 40, cache_creation_input_tokens: 0 },
+              },
             })
           );
           const deltas = ['stream', 'ing ', 'toke', 'ns he', 're'];
