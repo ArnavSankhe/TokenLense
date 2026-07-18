@@ -6,6 +6,7 @@ import { EventLog, localDate } from './store/eventLog';
 import { Aggregates } from './store/aggregates';
 import { WasteClassifier } from './waste/classifier';
 import { Pipeline } from './pipeline';
+import { createStatusBar, registerShowToday } from './ui/statusBar';
 
 export const output = vscode.window.createOutputChannel('TokenLense');
 
@@ -20,6 +21,8 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
   if (skipped > 0) output.appendLine(`Replay: skipped ${skipped} malformed line(s)`);
 
   armMidnightRollover(context, aggregates);
+  createStatusBar(context, aggregates, readConfig);
+  registerShowToday(context, aggregates);
 
   try {
     const proxy = await startProxy({

@@ -58,6 +58,7 @@
     "build": "node esbuild.js",
     "watch": "node esbuild.js --watch",
     "typecheck": "tsc --noEmit",
+    "test": "node test/run-tests.js && node esbuild.js && node test/e2e-activation.js",
     "vscode:prepublish": "node esbuild.js --production"
   },
   "devDependencies": {
