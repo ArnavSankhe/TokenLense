@@ -65,3 +65,5 @@ npm test           # integration + e2e tests against a mock upstream
 ```
 
 Press F5 in VS Code to launch an Extension Development Host.
+
+Roadmap, architecture notes, and contribution invariants: see [HANDOVER.md](HANDOVER.md).
