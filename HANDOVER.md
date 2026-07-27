@@ -7,11 +7,13 @@
 
 ## State (update every session)
 
-- **Last updated:** 2026-07-19 (roadmap deepened to low-level spec after self-review; six design gaps fixed — see git log)
-- **Done:** Stage 1 (M0–M4) — capture proxy, transcript watcher, waste classifier layers 1+2, JSONL ledger, status bar. 27 tests green (`npm test`). Pushed to `main`.
+- **Last updated:** 2026-07-27 (Stage 4 item 1: multi-window leader election, for local dogfooding).
+- **Done:** Stage 1 (M0–M4) + **Stage 4 item 1** (multi-window fix). Capture proxy, transcript watcher, waste classifier layers 1+2, JSONL ledger, status bar, single-writer leader election. 33 tests green (`npm test`). `LICENSE` + `CHANGELOG.md` added; `npm run package` (vsce) wired.
 - **Verified live:** real daily usage 11.1M tokens, 6.0K wasted (0.1%), interrupts + regenerations detected from actual Claude Code panel chats.
-- **Next up:** Stage 2 / M5 sidebar (Part B).
+- **Leader election (as built):** the window that binds `proxy.port` is the leader (capture + ledger writes + transcript watch); others are read-only followers rendering `globalStorage/live.json` (leader writes it debounced 2 s; followers poll 5 s) and re-bind every 30 s to take over a departed leader. `port+1` fallback removed (breaking — see CHANGELOG). New files: `src/store/liveStore.ts`, `src/ui/view.ts`, `src/ui/followerView.ts`; `startProxy` split into `bindPort` + `serveProxy`. Test: `test/multi-window.js`.
+- **Next up:** Stage 2 / M5 sidebar (Part B). Remaining Stage 4 gates for marketplace: watcher health (item 2), GitHub Actions CI, README screenshots (item 7).
 - **Environment note:** no git credentials in the agent shell — the user pushes manually.
+- **Packaging:** `npm run package` (→ `npx @vscode/vsce package`). vsce is deliberately *not* a devDependency — it drags ~2.3k lockfile lines in for a once-per-release tool, against this project's zero-dep ethos. On **Node 18 it fails**: vsce (both 2.x and 3.x) pulls `undici` 7 via cheerio, which dereferences Node 20's global `File` at load. Real fix is Node 20+; stopgap is preloading a shim that defines `globalThis.File` (a `Blob` subclass with `name`/`lastModified`) via `NODE_OPTIONS=--require`. Build-time only — nothing ships in the VSIX.
 
 ---
 
@@ -64,7 +66,7 @@ Regeneration on the proxy path uses cumulative conversation hash chains + an `ac
 
 ### Known issues (owned by future stages)
 
-- **Multi-window double-writer** (correctness bug; fixed by Stage 4 item 1, gates marketplace): every VS Code window appends to the same globalStorage ledger.
+- ~~**Multi-window double-writer**~~ **FIXED (2026-07-27, Stage 4 item 1):** leader election by port bind; only the leader writes the ledger, followers render `live.json`. See State section + `test/multi-window.js`.
 - **Cross-midnight corrections:** a correction logged today can target yesterday's event. Live aggregates deliberately drop it (headline counts same-day only); rollups must recover it — the D+1 scan rule in M6 exists precisely for this.
 - **Unbounded ledger growth:** fixed by M6 rollups + retention.
 - **No watcher health signal:** Stage 4.

@@ -6,6 +6,10 @@
   "publisher": "arnavsankhe",
   "license": "MIT",
   "private": true,
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/ArnavSankhe/TokenLense.git"
+  },
   "engines": {
     "vscode": "^1.85.0"
   },
@@ -73,7 +77,8 @@
     "build": "node esbuild.js",
     "watch": "node esbuild.js --watch",
     "typecheck": "tsc --noEmit",
-    "test": "node test/run-tests.js && node test/watcher-tests.js && node esbuild.js && node test/e2e-activation.js",
+    "test": "node test/run-tests.js && node test/watcher-tests.js && node esbuild.js && node test/e2e-activation.js && node test/multi-window.js",
+    "package": "npx @vscode/vsce package",
     "vscode:prepublish": "node esbuild.js --production"
   },
   "devDependencies": {

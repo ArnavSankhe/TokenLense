@@ -41,7 +41,8 @@ The status bar shows proven + inferred combined; the tooltip shows the split, th
 - **Zero runtime dependencies** — Node stdlib only, single ~30 KB bundle.
 - No database (append-only daily JSONL), no tokenizer library, no LLM-as-judge.
 - Bounded memory: response bodies are scanned incrementally and dropped; detection indexes are capped.
-- Known V1 limitation: the proxy lives in the extension host — closing VS Code stops it.
+- **Single writer across windows:** the window that binds the proxy port is the leader and does all capture; other windows are read-only followers that render the leader's numbers and take over if it closes. Counts are never doubled.
+- Known V1 limitation: the proxy lives in the extension host — closing every window stops capture.
 
 ## Settings
 

@@ -1,0 +1,13 @@
+.vscode/**
+.claude/**
+.git/**
+node_modules/**
+src/**
+test/**
+esbuild.js
+tsconfig.json
+HANDOVER.md
+**/*.map
+**/tsconfig.json
+.gitignore
+.vscodeignore
